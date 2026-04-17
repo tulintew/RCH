@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>📚 Reading Challenge (Online)</title>
+  <style>
+    :root { --bg:#f8fafc; --card:#fff; --border:#e2e8f0; --primary:#3b82f6; --primary-hover:#2563eb; --text:#1e293b; --muted:#64748b; --success:#10b981; --danger:#ef4444; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); max-width: 800px; margin: 0 auto; padding: 20px; line-height: 1.5; }
+    h1,h2,h3 { margin-top: 0; }
+    .card { background: var(--card); padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 24px; border: 1px solid var(--border); }
+    label { display: block; margin: 12px 0 6px; font-weight: 500; color: var(--muted); font-size: 14px; }
+    input, select { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; box-sizing: border-box; }
+    input:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
+    button { background: var(--primary); color: #fff; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 500; cursor: pointer; font-size: 14px; width: 100%; margin-top: 8px; transition: background 0.2s; }
+    button:hover { background: var(--primary-hover); }
+    button.secondary { background: #64748b; }
+    button.danger { background: var(--danger); }
+    button.small { width: auto; padding: 6px 12px; font-size: 12px; margin-top: 0; }
+    .hidden { display: none !important; }
+    .result-box { display: none; margin-top: 12px; padding: 12px; background: #f0f9ff; border: 1px solid #38bdf8; border-radius: 8px; color: #0c4a6e; }
+    .group-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; background: #f8fafc; border-radius: 8px; margin-bottom: 8px; border: 1px solid var(--border); }
+    .tag { display: inline-block; padding: 2px 8px; background: #e0f2fe; color: #0369a1; border-radius: 12px; font-size: 12px; margin-left: 6px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    .loader { text-align: center; padding: 10px; color: var(--muted); font-style: italic; }
+  </style>
+</head>
+<body>
+  <h1>📚 Reading Challenge <span style="font-size:14px;color:var(--success);vertical-align:middle">● Online</span></h1>
+  <p class="muted">Соревнование на объём прочитанных книг (синхронизация в реальном времени)</p>
+
+  <!-- 🔐 Авторизация -->
+  <div class="card" id="authSection">
+    <h2>📝 Регистрация</h2>
+    <label>Имя: <input type="text" id="regName"></label>
+    <label>Класс/Группа: <input type="text" id="regClass"></label>
+    <label>Email: <input type="email" id="regEmail"></label>
+    <label>Пароль: <input type="password" id="regPassword"></label>
+    <button id="btnRegister">Зарегистрироваться</button>
+    <hr style="margin:20px 0;border:none;border-top:1px solid var(--border)">
+    <h2>🔑 Вход</h2>
+    <label>Email: <input type="email" id="loginEmail"></label>
+    <label>Пароль: <input type="password" id="loginPassword"></label>
+    <button id="btnLogin">Войти</button>
+  </div>
+
+  <!-- 📱 Приложение -->
+  <div class="card hidden" id="appSection">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px">
+      <h2>Привет, <span id="userName">...</span>!</h2>
+      <button id="btnLogout" class="danger small">Выйти</button>
+    </div>
+
+    <h3>📖 Добавить книгу</h3>
+    <label>Название: <input type="text" id="bookTitle"></label>
+    <label>Автор: <input type="text" id="bookAuthor"></label>
+    <label>Всего страниц: <input type="number" id="bookPages"></label>
+    <label>Уже прочитано: <input type="number" id="bookRead" value="0"></label>
+    <button id="btnAddBook">Добавить</button>
+    <p class="muted" id="myBooksInfo">Мои книги: загрузка...</p>
+
+    <hr style="margin:20px 0;border:none;border-top:1px solid var(--border)">
+    <h3>👥 Группы</h3>
+    <label>Название: <input type="text" id="groupName"></label>
+    <label>Тип: <select id="groupType"><option value="public">🌍 Открытая</option><option value="private">🔒 Закрытая</option></select></label>
+    <button id="btnCreateGroup">Создать группу</button>
+    <div id="createResult" class="result-box">
+      ✅ Группа создана!<br>
+      <strong>ID:</strong> <span id="resId" style="font-family:monospace;background:#e2e8f0;padding:2px 6px;border-radius:4px"></span><br>
+      <strong>Код:</strong> <span id="resCode" style="font-family:monospace;background:#e2e8f0;padding:2px 6px;border-radius:4px"></span>
+      <p class="muted" style="margin:8px 0 0">Передайте эти данные участникам</p>
+    </div>
+
+    <hr style="margin:20px 0;border:none;border-top:1px solid var(--border)">
+    <label>ID группы: <input type="text" id="joinGroupId" placeholder="Например: GRP-7X9K"></label>
+    <label>Код приглашения (если закрытая): <input type="text" id="joinCode" placeholder="6 символов"></label>
+    <button id="btnJoinGroup">Вступить</button>
+
+    <h3>🌍 Открытые группы</h3>
+    <div id="openGroupsList" class="loader">Загрузка...</div>
+
+    <hr style="margin:20px 0;border:none;border-top:1px solid var(--border)">
+    <h3>📊 Рейтинг текущей группы</h3>
+    <div id="currentGroupLeaderboard" class="loader">Вступите в группу</div>
+  </div>
+
+  <!-- Firebase SDK (Compat для простоты) -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+  <script>
+    // ⚙️ Ваша конфигурация + Realtime Database URL
+    const firebaseConfig = {
+      apiKey: "AIzaSyAVWkALZWbnfZfrt7-5xg8ufF7NWVxBABM",
+      authDomain: "reading-chellenge-a031e.firebaseapp.com",
+      databaseURL: "https://reading-chellenge-a031e-default-rtdb.firebaseio.com",
+      projectId: "reading-chellenge-a031e",
+      storageBucket: "reading-chellenge-a031e.firebasestorage.app",
+      messagingSenderId: "527539917079",
+      appId: "1:527539917079:web:e72374abf77d65d0b1e752",
+      measurementId: "G-NH1W89NBZP"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    const auth = firebase.auth();
+    const $ = id => document.getElementById(id);
+
+    let currentUserData = null;
+
+    // 🔐 Отслеживание состояния авторизации
+    auth.onAuthStateChanged(async user => {
+      if (user) {
+        $('authSection').classList.add('hidden');
+        $('appSection').classList.remove('hidden');
+        await loadUserProfile(user.uid);
+        startGroupsListener();
+        startBooksListener();
+      } else {
+        $('authSection').classList.remove('hidden');
+        $('appSection').classList.add('hidden');
+        currentUserData = null;
+      }
+    });
+
+    // 👤 Загрузка профиля пользователя
+    async function loadUserProfile(uid) {
+      const snap = await db.ref('users/' + uid).once('value');
+      currentUserData = snap.val() || { name: 'Участник', group: null };
+      $('userName').textContent = currentUserData.name;
+      if (currentUserData.group) updateCurrentGroupUI(currentUserData.group);
+    }
+
+    // 📝 Регистрация
+    $('btnRegister').onclick = async () => {
+      const email = $('regEmail').value.trim();
+      const pass = $('regPassword').value;
+      const name = $('regName').value.trim();
+      const cls = $('regClass').value.trim();
+      if (!email || !pass || !name) return alert('Заполните обязательные поля');
+      try {
+        const cred = await auth.createUserWithEmailAndPassword(email, pass);
+        await db.ref('users/' + cred.user.uid).set({ name, class: cls, email, group: null, joinedAt: Date.now() });
+        alert('✅ Регистрация успешна! Теперь войдите.');
+        $('regEmail').value = $('regPassword').value = $('regName').value = '';
+      } catch (e) { alert('❌ ' + e.message); }
+    };
+
+    // 🔑 Вход
+    $('btnLogin').onclick = () => {
+      auth.signInWithEmailAndPassword($('loginEmail').value.trim(), $('loginPassword').value)
+        .catch(e => alert('❌ ' + e.message));
+    };
+
+    // 🚪 Выход
+    $('btnLogout').onclick = () => auth.signOut();
+
+    // 👥 Создание группы
+    $('btnCreateGroup').onclick = async () => {
+      if (!auth.currentUser) return alert('Сначала войдите');
+      const name = $('groupName').value.trim();
+      if (!name) return alert('Введите название группы');
+      const isPrivate = $('groupType').value === 'private';
+      const groupId = 'GRP-' + Math.random().toString(36).substring(2,8).toUpperCase();
+      const inviteCode = isPrivate ? Math.random().toString(36).substring(2,8).toUpperCase() : null;
+
+      await db.ref('groups/' + groupId).set({
+        name, type: isPrivate ? 'private' : 'public', inviteCode,
+        creator: auth.currentUser.uid, members: { [auth.currentUser.uid]: true },
+        createdAt: Date.now()
+      });
+      await db.ref('users/' + auth.currentUser.uid + '/group').set(groupId);
+      currentUserData.group = groupId;
+
+      $('resId').textContent = groupId;
+      $('resCode').textContent = inviteCode || 'Не требуется';
+      $('createResult').style.display = 'block';
+      $('groupName').value = '';
+      setTimeout(() => { $('createResult').style.display = 'none'; }, 8000);
+    };
+
+    // 🚪 Вступление в группу
+    $('btnJoinGroup').onclick = async () => {
+      if (!auth.currentUser) return alert('Сначала войдите');
+      const id = $('joinGroupId').value.trim();
+      const code = $('joinCode').value.trim();
+      if (!id) return alert('Введите ID группы');
+
+      const snap = await db.ref('groups/' + id).once('value');
+      if (!snap.exists()) return alert('❌ Группа не найдена');
+      const g = snap.val();
+
+      if (g.type === 'private' && g.inviteCode !== code) return alert('❌ Неверный код приглашения');
+      if (g.members[auth.currentUser.uid]) return alert('ℹ️ Вы уже в этой группе');
+
+      await db.ref('groups/' + id + '/members/' + auth.currentUser.uid).set(true);
+      await db.ref('users/' + auth.currentUser.uid + '/group').set(id);
+      currentUserData.group = id;
+      alert(`✅ Вы вступили в "${g.name}"!`);
+      $('joinGroupId').value = $('joinCode').value = '';
+      updateCurrentGroupUI(id);
+    };
+
+    // 📡 Слушатель групп (реальное время)
+    function startGroupsListener() {
+      db.ref('groups').on('value', snap => {
+        const groups = snap.val() || {};
+        renderOpenGroups(groups);
+        if (currentUserData?.group && groups[currentUserData.group]) {
+          updateCurrentGroupUI(currentUserData.group, groups[currentUserData.group]);
+        }
+      });
+    }
+
+    // 📋 Отрисовка открытых групп
+    function renderOpenGroups(groups) {
+      const list = $('openGroupsList');
+      const publics = Object.entries(groups).filter(([,g]) => g.type === 'public');
+      if (!publics.length) { list.innerHTML = '<p class="muted">Нет открытых групп</p>'; return; }
+      list.innerHTML = publics.map(([id, g]) => `
+        <div class="group-item">
+          <div><strong>${g.name}</strong> <span class="tag">${Object.keys(g.members||{}).length} уч.</span></div>
+          <button class="secondary small" onclick="document.getElementById('joinGroupId').value='${id}'">Вступить</button>
+        </div>`).join('');
+    }
+
+    // 📊 Обновление UI текущей группы
+    async function updateCurrentGroupUI(groupId, groupData = null) {
+      const board = $('currentGroupLeaderboard');
+      if (!groupId) { board.innerHTML = '<p class="muted">Вступите в группу</p>'; return; }
+      
+      const g = groupData || await db.ref('groups/' + groupId).once('value').then(s => s.val());
+      if (!g) return;
+
+      let membersHtml = '';
+      for (const uid of Object.keys(g.members || {})) {
+        const m = await db.ref('users/' + uid).once('value').then(s => s.val());
+        membersHtml += `<span style="display:inline-block;margin:4px;padding:4px 8px;background:#f1f5f9;border-radius:6px">${m?.name || '...'}</span>`;
+      }
+      board.innerHTML = `
+        <h4>📊 ${g.name} ${g.type === 'private' ? '🔒' : '🌍'}</h4>
+        <p class="muted">Участников: ${Object.keys(g.members||{}).length}</p>
+        <div style="margin-top:8px">${membersHtml}</div>`;
+    }
+
+    // 📚 Книги: добавление и слушатель
+    function startBooksListener() {
+      if (!auth.currentUser) return;
+      db.ref('books').orderByChild('userId').equalTo(auth.currentUser.uid).on('value', snap => {
+        const books = snap.val() || {};
+        const count = Object.keys(books).length;
+        const total = Object.values(books).reduce((sum, b) => sum + (b.read||0), 0);
+        $('myBooksInfo').textContent = `Мои книги: ${count} шт., прочитано: ${total} стр.`;
+      });
+    }
+
+    $('btnAddBook').onclick = async () => {
+      if (!auth.currentUser) return alert('Сначала войдите');
+      const title = $('bookTitle').value.trim();
+      const author = $('bookAuthor').value.trim();
+      const pages = +$('bookPages').value || 0;
+      const read = +$('bookRead').value || 0;
+      if (!title) return alert('Введите название книги');
+
+      const bookRef = db.ref('books').push();
+      await bookRef.set({
+        userId: auth.currentUser.uid, title, author, pages, read,
+        addedAt: Date.now()
+      });
+      alert('✅ Книга добавлена!');
+      $('bookTitle').value = $('bookAuthor').value = '';
+      $('bookPages').value = $('bookRead').value = 0;
+    };
+  </script>
+</body>
+</html>
